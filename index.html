@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BondWise Terminal — Indian Bond Screener</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Ticker tape signature element -->
+<div class="ticker-wrap" aria-hidden="true">
+  <div class="ticker" id="ticker"></div>
+</div>
+
+<header class="hero">
+  <div class="creator-badge">
+    <img src="assets/creator.png" alt="Creator portrait">
+    <span>CREATOR</span>
+  </div>
+  <div class="hero-inner">
+    <p class="eyebrow">NSE / BSE listed corporate &amp; PSU bonds</p>
+    <h1>BondWise <span>Terminal</span></h1>
+    <p class="sub">A screener built for the way retail investors actually choose bonds in India — by safety, by yield, by maturity. Set your filters once. Watch the board update live.</p>
+  </div>
+  <div class="hero-glow" aria-hidden="true"></div>
+</header>
+
+<section class="panel filters" aria-label="Filters">
+  <div class="panel-head">
+    <h2>Build your screen</h2>
+    <button id="resetBtn" class="ghost-btn" type="button">Reset all</button>
+  </div>
+
+  <div class="filter-grid">
+    <div class="field">
+      <label for="search">Search</label>
+      <input id="search" type="text" placeholder="Symbol or ISIN, e.g. IRFC, HUDCO…">
+    </div>
+
+    <div class="field">
+      <label for="rating">Credit rating</label>
+      <select id="rating">
+        <option value="">Any rating</option>
+        <option value="AAA">AAA</option>
+        <option value="AA">AA</option>
+        <option value="A">A</option>
+        <option value="BBB">BBB and below</option>
+        <option value="unrated">Unrated</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="couponMin">Min coupon <span class="unit">%</span></label>
+      <input id="couponMin" type="number" step="0.1" placeholder="e.g. 8">
+    </div>
+
+    <div class="field">
+      <label for="priceMax">Max price <span class="unit">₹</span></label>
+      <input id="priceMax" type="number" step="1" placeholder="e.g. 1100">
+    </div>
+
+    <div class="field">
+      <label for="maturityBefore">Maturing before</label>
+      <input id="maturityBefore" type="number" min="2024" max="2060" placeholder="Year, e.g. 2030">
+    </div>
+  </div>
+
+</section>
+
+<section class="stats" aria-label="Summary">
+  <div class="card">
+    <h3 id="statCount">0</h3>
+    <p>Bonds matching screen</p>
+  </div>
+  <div class="card accent">
+    <h3 id="statAvgCoupon">–</h3>
+    <p>Average coupon</p>
+  </div>
+  <div class="card">
+    <h3 id="statSafe">–</h3>
+    <p>Rated AA or higher</p>
+  </div>
+  <div class="card">
+    <h3 id="statWatch">0</h3>
+    <p>In your watchlist</p>
+  </div>
+</section>
+
+<section class="panel board" aria-label="Bond board">
+  <div class="panel-head">
+    <h2>Bond board</h2>
+    <div class="board-tools">
+      <span class="hint">Click any row to inspect · click ★ to watch</span>
+      <label class="watch-toggle">
+        <input type="checkbox" id="watchOnly">
+        Watchlist only
+      </label>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="bondTable">
+      <thead>
+        <tr>
+          <th></th>
+          <th data-key="SYMBOL" class="sortable">Symbol</th>
+          <th data-key="ISIN" class="sortable">ISIN</th>
+          <th data-key="_coupon" class="sortable num">Coupon</th>
+          <th data-key="_ltp" class="sortable num">LTP</th>
+          <th data-key="_chng" class="sortable num">% Chg</th>
+          <th data-key="CREDIT RATING" class="sortable">Rating</th>
+          <th data-key="_maturity" class="sortable">Maturity</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <p id="emptyState" class="empty-state" hidden>No bonds match this screen. Try loosening a filter.</p>
+  </div>
+
+  <div class="pager">
+    <button id="prevPage" class="ghost-btn" type="button">← Prev</button>
+    <span id="pageInfo">Page 1</span>
+    <button id="nextPage" class="ghost-btn" type="button">Next →</button>
+  </div>
+</section>
+
+<!-- Detail drawer -->
+<aside id="drawer" class="drawer" aria-hidden="true">
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <div class="drawer-panel">
+    <button id="drawerClose" class="drawer-close" aria-label="Close">✕</button>
+    <p class="eyebrow" id="drawerSeries"></p>
+    <h2 id="drawerSymbol">—</h2>
+    <p class="drawer-isin" id="drawerIsin"></p>
+
+    <div class="drawer-grid">
+      <div><span class="label">Coupon rate</span><span class="value" id="drawerCoupon">–</span></div>
+      <div><span class="label">Last traded price</span><span class="value" id="drawerLtp">–</span></div>
+      <div><span class="label">Face value</span><span class="value" id="drawerFace">–</span></div>
+      <div><span class="label">Day change</span><span class="value" id="drawerChng">–</span></div>
+      <div><span class="label">Volume</span><span class="value" id="drawerVolume">–</span></div>
+      <div><span class="label">Traded value</span><span class="value" id="drawerValue">–</span></div>
+      <div><span class="label">Maturity date</span><span class="value" id="drawerMaturity">–</span></div>
+      <div><span class="label">Years to maturity</span><span class="value" id="drawerYears">–</span></div>
+    </div>
+
+    <div class="drawer-callout" id="drawerYtm">
+      <span class="label">Estimated current yield</span>
+      <span class="value-lg" id="drawerYtmVal">–</span>
+      <p class="footnote">Current yield = annual coupon ÷ last traded price. It ignores accrued interest and price-to-redemption — not the same as yield-to-maturity. Use it as a rough compass, not a quote.</p>
+    </div>
+
+    <div class="drawer-rating">
+      <span class="label">Credit rating</span>
+      <p id="drawerRating">–</p>
+      <p class="footnote" id="drawerAgency"></p>
+    </div>
+
+    <button id="drawerWatch" class="watch-btn" type="button">☆ Add to watchlist</button>
+  </div>
+</aside>
+
+<footer class="site-footer">
+  <p>Data is illustrative end-of-day market data, not a live feed. BondWise Terminal does not provide investment advice — verify every figure on your broker or exchange terminal before acting.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
